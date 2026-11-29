@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS CLF-C02 Quiz</title>
+</head>
+<body style="background-color: #fde4fc; color: #500745; font-family: Arial, sans-serif; margin: 0; padding: 20px;">
+
+    <div style="max-width: 600px; margin: 0 auto 20px auto; background-color: #500745; color: #fde4fc; padding: 15px; border: 2px solid #500745; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; color: #fde4fc;">AWS CLF-C02 Quiz</h2>
+        <div style="font-weight: bold; color: #fde4fc;">
+            Q: <span id="q-num">1</span> / 10 &nbsp;|&nbsp; Score: <span id="score-display">0</span> / 10
+        </div>
+    </div>
+
+    <div style="max-width: 600px; margin: 0 auto; background-color: #fff0fe; padding: 20px; border: 1px solid #500745; border-radius: 5px;">
+        <p id="q-category" style="font-size: 12px; color: #500745; text-transform: uppercase; margin-top: 0; font-weight: bold;"></p>
+        <h3 id="q-text" style="color: #500745; line-height: 1.4;">Loading question...</h3>
+
+        <div id="options-box" style="margin: 15px 0;"></div>
+
+        <p id="feedback-msg" style="min-height: 20px; font-weight: bold; color: #500745;"></p>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button id="prev-btn" onclick="prevQuestion()" style="flex: 1; background-color: #e39be0; color: #500745; border: 1px solid #500745; padding: 10px; cursor: pointer; border-radius: 4px; font-size: 15px; font-weight: bold;">
+                Previous
+            </button>
+            <button id="next-btn" onclick="nextQuestion()" style="flex: 1; background-color: #500745; color: #fde4fc; border: 1px solid #500745; padding: 10px; cursor: pointer; border-radius: 4px; font-size: 15px; font-weight: bold;">
+                Next
+            </button>
+        </div>
+
+        <div id="result-box" style="display: none; margin-top: 20px; padding-top: 15px; border-top: 1px solid #500745;">
+            <h3 id="final-score-text" style="margin-top: 0; color: #500745;"></h3>
+            <p id="final-remark" style="color: #500745; font-weight: bold;"></p>
+            <button onclick="startQuiz()" style="width: 100%; background-color: #500745; color: #fde4fc; border: 1px solid #500745; padding: 12px; cursor: pointer; border-radius: 4px; font-size: 16px; font-weight: bold;">
+                Retake Quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizPool = [
+            { id: 1, name: "Amazon EC2", desc: "Provides resizable virtual servers in the AWS Cloud.", category: "Compute" },
+            { id: 2, name: "Amazon S3", desc: "Object storage service for files, backups, static websites, and data.", category: "Storage" },
+            { id: 3, name: "Amazon RDS", desc: "Managed relational database service supporting engines like MySQL and PostgreSQL.", category: "Databases" },
+            { id: 4, name: "AWS IAM", desc: "Controls access to AWS resources using users, groups, roles, and policies.", category: "Security" },
+            { id: 5, name: "Amazon VPC", desc: "Creates an isolated virtual network section inside the AWS Cloud.", category: "Networking" },
+            { id: 6, name: "AWS Lambda", desc: "Runs code in response to events without provisioning or managing servers.", category: "Compute" },
+            { id: 7, name: "Amazon CloudWatch", desc: "Monitors AWS resources and applications using metrics, logs, and alarms.", category: "Management" },
+            { id: 8, name: "AWS CloudTrail", desc: "Records account activity and API calls for auditing and governance.", category: "Security" },
+            { id: 9, name: "Amazon Route 53", desc: "Scalable Domain Name System (DNS) and domain registration service.", category: "Networking" },
+            { id: 10, name: "AWS Budgets", desc: "Lets you set custom cost or usage thresholds and get alerts.", category: "Billing" }
+        ];
+
+        let questions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+
+        function startQuiz() {
+            currentIndex = 0;
+            questions = [...quizPool].sort(() => 0.5 - Math.random());
+            questions = questions.map(q => {
+                const distractors = quizPool
+                    .filter(item => item.id !== q.id)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3);
+                const choices = [...distractors, q].sort(() => 0.5 - Math.random());
+                return { ...q, choices };
+            });
+            userAnswers = new Array(questions.length).fill(null);
+
+            document.getElementById("result-box").style.display = "none";
+            renderQuestion();
+            updateScore();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById("q-num").innerText = currentIndex + 1;
+            document.getElementById("q-category").innerText = "Category: " + q.category;
+            document.getElementById("q-text").innerText = `Which AWS service does this? "${q.desc}"`;
+            document.getElementById("feedback-msg").innerText = "";
+
+            const optionsBox = document.getElementById("options-box");
+            optionsBox.innerHTML = "";
+
+            const savedAnswer = userAnswers[currentIndex];
+
+            q.choices.forEach(choice => {
+                const btn = document.createElement("button");
+                btn.innerText = choice.name;
+                btn.style.cssText = "display: block; width: 100%; text-align: left; background-color: #e39be0; color: #500745; border: 1px solid #500745; padding: 10px 12px; margin: 6px 0; cursor: pointer; border-radius: 4px; font-size: 15px; font-weight: bold;";
+
+                if (savedAnswer !== null) {
+                    btn.disabled = true;
+                    btn.style.cursor = "default";
+                    if (choice.id === q.id) {
+                        btn.style.backgroundColor = "#d1fae5";
+                        btn.style.color = "#065f46";
+                        btn.style.borderColor = "#065f46";
+                    } else if (choice.id === savedAnswer.selectedId && !savedAnswer.isCorrect) {
+                        btn.style.backgroundColor = "#ffe4e6";
+                        btn.style.color = "#9f1239";
+                        btn.style.borderColor = "#9f1239";
+                    }
+                } else {
+                    btn.onclick = () => selectOption(choice.id, btn);
+                }
+
+                optionsBox.appendChild(btn);
+            });
+
+            if (savedAnswer !== null) {
+                document.getElementById("feedback-msg").innerText = savedAnswer.isCorrect
+                    ? "Answered: Correct!"
+                    : `Answered: Incorrect (Correct answer: ${q.name})`;
+            }
+
+            const prevBtn = document.getElementById("prev-btn");
+            prevBtn.disabled = currentIndex === 0;
+            prevBtn.style.opacity = currentIndex === 0 ? "0.4" : "1";
+
+            const nextBtn = document.getElementById("next-btn");
+            nextBtn.innerText = currentIndex === questions.length - 1 ? "Finish & Score" : "Next";
+        }
+
+        function selectOption(selectedId, clickedBtn) {
+            const q = questions[currentIndex];
+            const isCorrect = selectedId === q.id;
+            userAnswers[currentIndex] = { selectedId, isCorrect };
+
+            const allButtons = document.getElementById("options-box").getElementsByTagName("button");
+            for (let b of allButtons) {
+                b.disabled = true;
+                b.style.cursor = "default";
+                if (b.innerText === q.name) {
+                    b.style.backgroundColor = "#d1fae5";
+                    b.style.color = "#065f46";
+                    b.style.borderColor = "#065f46";
+                }
+            }
+
+            if (isCorrect) {
+                document.getElementById("feedback-msg").innerText = "Correct!";
+            } else {
+                clickedBtn.style.backgroundColor = "#ffe4e6";
+                clickedBtn.style.color = "#9f1239";
+                clickedBtn.style.borderColor = "#9f1239";
+                document.getElementById("feedback-msg").innerText = `Incorrect! Correct answer: ${q.name}`;
+            }
+
+            updateScore();
+        }
+
+        function updateScore() {
+            const totalScore = userAnswers.filter(ans => ans && ans.isCorrect).length;
+            document.getElementById("score-display").innerText = totalScore;
+            return totalScore;
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                document.getElementById("result-box").style.display = "none";
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showFinalScore();
+            }
+        }
+
+        function showFinalScore() {
+            const finalScore = updateScore();
+            const attempted = userAnswers.filter(ans => ans !== null).length;
+            const percentage = (finalScore / questions.length) * 100;
+
+            let remark = "Keep practicing the core AWS services!";
+            if (percentage >= 80) {
+                remark = "Strong grasp of these CLF-C02 services!";
+            } else if (percentage >= 50) {
+                remark = "Good start—review the ones you missed and try again.";
+            }
+
+            document.getElementById("result-box").style.display = "block";
+            document.getElementById("final-score-text").innerText = `Final Score: ${finalScore} / 10 (${percentage}%) — Attempted: ${attempted} / 10`;
+            document.getElementById("final-remark").innerText = remark;
+        }
+
+        window.onload = startQuiz;
+    </script>
+</body>
+</html>

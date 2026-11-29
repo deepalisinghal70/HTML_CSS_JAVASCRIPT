@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Library</title>
+</head>
+
+<body style="margin:0; padding:20px; background-color:#fdebeb; font-family:Arial;">
+
+    <!-- Header -->
+
+    <div style="background-color:#970101; color:rgb(250, 249, 249); padding:20px; text-align:center; border-radius:10px;">
+
+        <h1>Digital Library</h1>
+
+        <h3>Explore Books and Study Materials</h3>
+
+    </div>
+
+
+    <!-- Search and Filter -->
+
+    <div style="margin-top:20px; text-align:center;">
+
+        <input type="text" id="search" placeholder="Search by title..."
+        oninput="searchMaterials()"
+        style="padding:10px; width:200px; border:1px solid rgb(247, 162, 162); border-radius:5px;">
+
+        <select id="subject" onchange="searchMaterials()"
+        style="padding:10px; border:1px solid rgb(223, 132, 132); border-radius:5px;">
+
+            <option value="All">All Subjects</option>
+
+            <option value="Computer Science">Computer Science</option>
+
+            <option value="Mathematics">Mathematics</option>
+
+            <option value="Physics">Physics</option>
+
+            <option value="English">English</option>
+
+        </select>
+
+    </div>
+
+
+    <!-- Study Materials -->
+
+    <h2 style="margin-top:25px;">Available Study Materials</h2>
+
+    <div id="material-list" style="display:flex; flex-wrap:wrap; gap:20px;">
+
+    </div>
+
+
+    <script>
+
+        // Study Material Details
+
+        let materials = [
+             {
+                id:7,
+                title:"Internet Of Things",
+                author:"Electronics Team",
+                subject:"IOT",
+                link:"https://www.geeksforgeeks.org/computer-networks/introduction-to-internet-of-things-iot-set-1/"
+            },
+
+
+            {
+                id:1,
+                title:"Introduction to Python",
+                author:"Programming Team",
+                subject:"Computer Science",
+                link:"https://www.learncpp.com/"
+            },
+
+            {
+                id:2,
+                title:"Cloud Computing Basics",
+                author:"Cloud Team",
+                subject:"Computer Science",
+                link:"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
+            },
+
+            {
+                id:3,
+                title:"Calculus For Eng.",
+                author:"Mathematics Team",
+                subject:"Mathematics",
+                link:"https://www.khanacademy.org/math"
+            },
+
+            {
+                id:4,
+                title:"Physics Fundamentals",
+                author:"Physics Team",
+                subject:"Physics",
+                link:"https://www.khanacademy.org/science/physics"
+            },
+
+            {
+                id:5,
+                title:"All About Communication",
+                author:"English Team",
+                subject:"English",
+                link:"https://learnenglish.britishcouncil.org/grammar"
+            },
+
+            {
+                id:6,
+                title:"Data Structures",
+                author:"Programming Team",
+                subject:"Computer Science",
+                link:"https://www.geeksforgeeks.org/data-structures/"
+            },
+
+        ];
+
+
+        // Display Materials
+
+        function displayMaterials(list) {
+
+            let output = "";
+
+            for(let i = 0; i < list.length; i++) {
+
+                output = output +
+
+                '<div style="background-color:white; padding:15px; width:220px; border-radius:10px;">' +
+
+                '<h3 style="color:#333366;">' + list[i].title + '</h3>' +
+
+                '<p>Author: ' + list[i].author + '</p>' +
+
+                '<p>Subject: ' + list[i].subject + '</p>' +
+
+                '<a href="' + list[i].link + '" target="_blank">Open Study Material</a>' +
+
+                '</div>';
+
+            }
+
+
+            if(list.length == 0) {
+
+                output = "No study materials found.";
+
+            }
+
+
+            document.getElementById("material-list").innerHTML = output;
+
+        }
+
+
+        // Search and Filter Materials
+
+        function searchMaterials() {
+
+            let search = document.getElementById("search").value.toLowerCase();
+
+            let subject = document.getElementById("subject").value;
+
+            let result = [];
+
+
+            for(let i = 0; i < materials.length; i++) {
+
+                let title = materials[i].title.toLowerCase();
+
+
+                if(title.includes(search) &&
+                (subject == "All" || materials[i].subject == subject)) {
+
+                    result.push(materials[i]);
+
+                }
+
+            }
+
+
+            displayMaterials(result);
+
+        }
+
+
+        // Start Website
+
+        window.onload = function() {
+
+            displayMaterials(materials);
+
+        };
+
+    </script>
+
+</body>
+</html>

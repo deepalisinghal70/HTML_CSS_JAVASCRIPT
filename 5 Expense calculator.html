@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Calculator</title>
+</head>
+<body style="background-color: #e5e7eb; color: #1f2937; font-family: Arial, sans-serif; margin: 0; padding: 20px;">
+
+    <!-- Header -->
+    <div style="max-width: 600px; margin: 0 auto 20px auto; background-color: #374151; color: #f9fafb; padding: 15px; border: 1px solid #1f2937; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0;">Expense Calculator</h2>
+        <span style="font-size: 14px; color: #d1d5db;">Budget Tracker</span>
+    </div>
+
+    <!-- Main Container -->
+    <div style="max-width: 600px; margin: 0 auto; background-color: #f9fafb; padding: 20px; border: 1px solid #9ca3af; border-radius: 5px;">
+
+        <!-- Budget Input -->
+        <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #d1d5db;">
+            <label for="budget-input" style="display: block; font-weight: bold; margin-bottom: 6px; color: #374151;">Total Monthly Pocket Money (₹):</label>
+            <input type="number" id="budget-input" value="5000" min="0" oninput="updateSummary()" style="width: 100%; box-sizing: border-box; padding: 8px; background-color: #ffffff; color: #1f2937; border: 1px solid #9ca3af; border-radius: 4px; font-size: 15px;">
+        </div>
+
+        <!-- Summary Box -->
+        <div style="background-color: #e5e7eb; border: 1px solid #9ca3af; padding: 12px; border-radius: 4px; margin-bottom: 20px; display: flex; justify-content: space-between;">
+            <div><strong>You Already Spent:</strong> ₹<span id="total-spent">0</span></div>
+            <div><strong>The Remaining:</strong> ₹<span id="remaining-budget">5000</span></div>
+        </div>
+
+        <!-- Add Expense Form -->
+        <div style="margin-bottom: 20px;">
+            <h3 style="margin-top: 0; color: #374151;">New Expense</h3>
+
+            <label for="expense-name" style="display: block; margin-bottom: 4px; font-weight: bold; color: #374151;">Expense Excuse:</label>
+            <input type="text" id="expense-name" placeholder="e.g., Notebooks, Tea, Bus Pass" style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 10px; background-color: #ffffff; color: #1f2937; border: 1px solid #9ca3af; border-radius: 4px; font-size: 15px;">
+
+            <label for="expense-amount" style="display: block; margin-bottom: 4px; font-weight: bold; color: #374151;">Amount (₹):</label>
+            <input type="number" id="expense-amount" placeholder="e.g., 150" min="1" style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 10px; background-color: #ffffff; color: #1f2937; border: 1px solid #9ca3af; border-radius: 4px; font-size: 15px;">
+
+            <label for="expense-category" style="display: block; margin-bottom: 4px; font-weight: bold; color: #374151;">On What?:</label>
+            <select id="expense-category" style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 12px; border: 1px solid #9ca3af; border-radius: 4px; font-size: 15px; background-color: #ffffff; color: #1f2937;">
+                <option value="Food">Food</option>
+                <option value="Study">Stationary</option>
+                <option value="Travel">Roam-Around</option>
+                <option value="Personal">Personal</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <button onclick="addExpense()" style="width: 100%; background-color: #4b5563; color: #ffffff; border: 1px solid #374151; padding: 10px; font-size: 16px; font-weight: bold; border-radius: 4px; cursor: pointer;">
+                Add Expense
+            </button>
+        </div>
+
+        <!-- Expense List -->
+        <div>
+            <h3 style="color: #374151; border-bottom: 1px solid #d1d5db; padding-bottom: 6px;">History</h3>
+            <ul id="expense-list" style="list-style: none; padding: 0; margin: 0;"></ul>
+            <p id="empty-msg" style="color: #6b7280; font-size: 14px;">No expenses added yet. Good Control!</p>
+        </div>
+
+    </div>
+
+    <script>
+        let expenses = [];
+
+        function addExpense() {
+            const nameInput = document.getElementById("expense-name");
+            const amountInput = document.getElementById("expense-amount");
+            const categoryInput = document.getElementById("expense-category");
+
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const category = categoryInput.value;
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid expense name and positive amount.");
+                return;
+            }
+
+            expenses.push({
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                category: category
+            });
+
+            nameInput.value = "";
+            amountInput.value = "";
+
+            renderExpenses();
+            updateSummary();
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(item => item.id !== id);
+            renderExpenses();
+            updateSummary();
+        }
+
+        function renderExpenses() {
+            const list = document.getElementById("expense-list");
+            const emptyMsg = document.getElementById("empty-msg");
+            list.innerHTML = "";
+
+            if (expenses.length === 0) {
+                emptyMsg.style.display = "block";
+                return;
+            }
+
+            emptyMsg.style.display = "none";
+
+            expenses.forEach(item => {
+                const li = document.createElement("li");
+                li.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #d1d5db; background-color: #f3f4f6; margin-bottom: 6px; border-radius: 4px;";
+
+                const info = document.createElement("span");
+                info.innerHTML = `<strong>${item.name}</strong> (${item.category}) - ₹${item.amount}`;
+
+                const delBtn = document.createElement("button");
+                delBtn.innerText = "Delete";
+                delBtn.onclick = () => deleteExpense(item.id);
+                delBtn.style.cssText = "background-color: #6b7280; color: #ffffff; border: 1px solid #4b5563; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 13px;";
+
+                li.appendChild(info);
+                li.appendChild(delBtn);
+                list.appendChild(li);
+            });
+        }
+
+        function updateSummary() {
+            const budgetVal = parseFloat(document.getElementById("budget-input").value) || 0;
+            const totalSpent = expenses.reduce((sum, item) => sum + item.amount, 0);
+            const remaining = budgetVal - totalSpent;
+
+            document.getElementById("total-spent").innerText = totalSpent;
+            const remSpan = document.getElementById("remaining-budget");
+            remSpan.innerText = remaining;
+            remSpan.style.color = remaining < 0 ? "#991b1b" : "#1f2937";
+        }
+
+        updateSummary();
+    </script>
+</body>
+</html>

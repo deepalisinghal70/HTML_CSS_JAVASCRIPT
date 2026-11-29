@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KITABEY
+    </title>
+</head>
+
+<body style="margin:0; padding:20px; background-color:#fcdaa3; font-family:Arial;">
+
+    <!-- Header -->
+    <div style="background-color:#2b1403; color:white; padding:20px; text-align:center; border-radius:10px;">
+        <h1>KITABEY</h1>
+        <h3>Kahaniyon Ka Khazana</h3>
+        <p>Books in Cart: <span id="header-count">0</span></p>
+    </div>
+
+    <!-- Search and Category -->
+    <div style="margin-top:20px; text-align:center;">
+
+        <input type="text" id="search" placeholder="Search books..."
+        oninput="searchBooks()"
+        style="padding:10px; width:200px; border-radius:5px; border:1px solid gray;">
+
+        <select id="category" onchange="searchBooks()"
+        style="padding:10px; border-radius:5px;">
+            <option value="All">All Categories</option>
+            <option value="Fiction">Fictional</option>
+            <option value="Education">Educational</option>
+            <option value="Technology">Technology</option>
+            <option value="Self Help">Self-Help</option>
+            <option value="thrillers">Thrillers</option>
+            <option value="rom-com">Romance-Comedy</option>
+            <option value="fantasy">Fantasy</option>
+            <option value="children">Children</option>
+        </select>
+
+    </div>
+
+    <!-- Main Section -->
+    <div style="display:flex; gap:20px; margin-top:20px; flex-wrap:wrap;">
+
+        <!-- Books Section -->
+        <div style="flex:2; min-width:280px;">
+
+            <h2>Available Books</h2>
+
+            <div id="book-list"
+            style="display:flex; flex-wrap:wrap; gap:15px;">
+            </div>
+
+        </div>
+
+        <!-- Cart Section -->
+        <div style="flex:1; min-width:250px; background-color:white; padding:15px; border-radius:10px;">
+
+            <h2>My Cart</h2>
+
+            <div id="cart-list">
+                Your cart is empty.
+            </div>
+
+            <hr>
+
+            <h3>Total Items: <span id="total-items">0</span></h3>
+
+            <h3>Total Price: ₹<span id="total-price">0</span></h3>
+
+            <button onclick="placeOrder()"
+            style="background-color:#8b4513; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">
+                Place Order
+            </button>
+
+            <p id="message" style="color:green; text-align:center;"></p>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Book Details
+
+        let books = [
+            {id:1, name:"The Alchemist", author:"Paulo Coelho", price:200, category:"Fiction"},
+            {id:5, name:"The Midnight Library", author:"Matt Haig", price:550, category:"Fiction"},
+            {id:2, name:"Atomic Habits", author:"James Clear", price:300, category:"Self Help"},
+            {id:3, name:"Rich Dad, Poor Dad", author:"Robert Kiyosaki", price:300, category:"Self Help"},
+            {id:4, name:"Harry Potter <br>(Set of 7)", author:"J.K. Rowling", price:1000, category:"Fantasy"},
+            {id:7, name:"Game Of Thrones (Set of 5)", author:"George R. R. Martin", price:1000, category:"Fantasy"},
+            {id:6, name:"Wings Of Fire", author:"A.P.J. Abdul Kalam", price:250, category:"Education"},
+            {id:8, name:"Better Than Movies", author:"Lynn Painter", price:250, category:"rom-com"}
+        ];
+
+        let cart = [];
+
+
+        // Display Books
+
+        function displayBooks(list) {
+
+            let output = "";
+
+            for(let i = 0; i < list.length; i++) {
+
+                output = output +
+                '<div style="background-color:white; padding:15px; width:180px; border-radius:10px; text-align:center;">' +
+
+                '<h3>' + list[i].name + '</h3>' +
+
+                '<p>Author: ' + list[i].author + '</p>' +
+
+                '<p>Category: ' + list[i].category + '</p>' +
+
+                '<h3>Price: ₹' + list[i].price + '</h3>' +
+
+                '<button onclick="addToCart(' + list[i].id + ')" style="background-color:#8b4513; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer;">Add to Cart</button>' +
+
+                '</div>';
+            }
+
+            if(list.length == 0) {
+                output = "No books found.";
+            }
+
+            document.getElementById("book-list").innerHTML = output;
+
+        }
+
+
+        // Search Books
+
+        function searchBooks() {
+
+            let search = document.getElementById("search").value.toLowerCase();
+
+            let category = document.getElementById("category").value;
+
+            let result = [];
+
+            for(let i = 0; i < books.length; i++) {
+
+                let name = books[i].name.toLowerCase();
+
+                let author = books[i].author.toLowerCase();
+
+                if((name.includes(search) || author.includes(search)) &&
+                (category == "All" || books[i].category == category)) {
+
+                    result.push(books[i]);
+
+                }
+
+            }
+
+            displayBooks(result);
+
+        }
+
+
+        // Add Books to Cart
+
+        function addToCart(id) {
+
+            let found = false;
+
+            for(let i = 0; i < cart.length; i++) {
+
+                if(cart[i].id == id) {
+
+                    cart[i].quantity++;
+
+                    found = true;
+
+                    break;
+                }
+
+            }
+
+            if(found == false) {
+
+                for(let i = 0; i < books.length; i++) {
+
+                    if(books[i].id == id) {
+
+                        cart.push({
+                            id: books[i].id,
+                            name: books[i].name,
+                            price: books[i].price,
+                            quantity: 1
+                        });
+
+                    }
+
+                }
+
+            }
+
+            displayCart();
+
+        }
+
+
+        // Change Quantity
+
+        function changeQuantity(id, value) {
+
+            for(let i = 0; i < cart.length; i++) {
+
+                if(cart[i].id == id) {
+
+                    cart[i].quantity = cart[i].quantity + value;
+
+                    if(cart[i].quantity == 0) {
+
+                        cart.splice(i, 1);
+
+                    }
+
+                    break;
+
+                }
+
+            }
+
+            displayCart();
+
+        }
+
+
+        // Remove Book
+
+        function removeBook(id) {
+
+            for(let i = 0; i < cart.length; i++) {
+
+                if(cart[i].id == id) {
+
+                    cart.splice(i, 1);
+
+                    break;
+
+                }
+
+            }
+
+            displayCart();
+
+        }
+
+
+        // Display Cart
+
+        function displayCart() {
+
+            let output = "";
+
+            let totalItems = 0;
+
+            let totalPrice = 0;
+
+            for(let i = 0; i < cart.length; i++) {
+
+                let itemTotal = cart[i].price * cart[i].quantity;
+
+                totalItems = totalItems + cart[i].quantity;
+
+                totalPrice = totalPrice + itemTotal;
+
+                output = output +
+
+                '<div style="border-bottom:1px solid gray; padding:10px;">' +
+
+                '<h3>' + cart[i].name + '</h3>' +
+
+                '<p>Price: ₹' + cart[i].price + '</p>' +
+
+                '<p>Quantity: ' + cart[i].quantity + '</p>' +
+
+                '<button onclick="changeQuantity(' + cart[i].id + ',-1)">-</button> ' +
+
+                '<button onclick="changeQuantity(' + cart[i].id + ',1)">+</button> ' +
+
+                '<button onclick="removeBook(' + cart[i].id + ')">Remove</button>' +
+
+                '<p>Total: ₹' + itemTotal + '</p>' +
+
+                '</div>';
+
+            }
+
+
+            if(cart.length == 0) {
+
+                output = "Your cart is empty.";
+
+            }
+
+
+            document.getElementById("cart-list").innerHTML = output;
+
+            document.getElementById("header-count").innerText = totalItems;
+
+            document.getElementById("total-items").innerText = totalItems;
+
+            document.getElementById("total-price").innerText = totalPrice;
+
+        }
+
+
+        // Place Order
+
+        function placeOrder() {
+
+            if(cart.length == 0) {
+
+                document.getElementById("message").innerText = "Please add books to your cart first.";
+
+            }
+
+            else {
+
+                let order = "";
+
+                for(let i = 0; i < cart.length; i++) {
+
+                    order = order + cart[i].name + " x " + cart[i].quantity + "\n";
+
+                }
+
+                alert("Your Order:\n" + order + "\nTotal Price: ₹" +
+                document.getElementById("total-price").innerText);
+
+                document.getElementById("message").innerText = "Order placed successfully!";
+
+                cart = [];
+
+                displayCart();
+
+            }
+
+        }
+
+
+        // Start Website
+
+        window.onload = function() {
+
+            displayBooks(books);
+
+            displayCart();
+
+        };
+
+    </script>
+
+</body>
+</html>

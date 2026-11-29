@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML, CSS and JavaScript Basics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #fefce8;
+            color: #422006;
+        }
+        .card {
+            max-width: 650px;
+            margin: auto;
+            background: #fffbeb;
+            padding: 18px;
+            border: 1px solid #facc15;
+            border-radius: 6px;
+        }
+        input[type="text"] {
+            padding: 8px 10px;
+            border: 1px solid #eab308;
+            border-radius: 4px;
+            background: #ffffff;
+            color: #422006;
+        }
+        .timer {
+            font-weight: bold;
+            color: #b45309;
+            float: right;
+            background: #fef08a;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #facc15;
+        }
+        .q-box {
+            margin: 14px 0;
+            padding: 12px;
+            background: #fef9c3;
+            border: 1px solid #fde047;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 14px;
+            margin-top: 8px;
+            cursor: pointer;
+            background: #eab308;
+            color: #422006;
+            font-weight: bold;
+            border: 1px solid #ca8a04;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #facc15;
+        }
+        .result {
+            margin-top: 14px;
+            padding: 12px;
+            background: #fef08a;
+            border: 1px solid #eab308;
+            color: #422006;
+            border-radius: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div id="login-section">
+        <h2>Student Exam Login</h2>
+        <input type="text" id="roll-no" placeholder="Enter Roll Number"><br><br>
+        <input type="text" id="stu-fullname" placeholder="Enter Student Name"><br><br>
+        <button onclick="startExam()">Start Exam</button>
+    </div>
+
+    <div id="exam-section" style="display:none;">
+        <span class="timer">Time Left: <span id="time">60</span>s</span>
+        <h2>HTML, CSS and JavaScript Basics</h2>
+        <p id="welcome-user"></p>
+        <div id="questions-container"></div>
+        <button onclick="submitExam()">Submit Exam</button>
+    </div>
+
+    <div id="result-box" class="result"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "1. Which tag is used for a hyperlink in HTML?", options: ["<link>", "<a>", "<href>", "<url>"], ans: 1 },
+        { q: "2. Which CSS property changes text color?", options: ["color", "bgcolor", "font-style", "text-align"], ans: 0 },
+        { q: "3. Which keyword declares a constant in JavaScript?", options: ["var", "let", "const", "int"], ans: 2 }
+    ];
+
+    let answers = {};
+    let timerInterval = null;
+    let timeLeft = 60;
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function startExam() {
+        const roll = document.getElementById("roll-no").value.trim();
+        const name = document.getElementById("stu-fullname").value.trim();
+        if (!roll || !name) {
+            alert("Please enter Roll Number and Name.");
+            return;
+        }
+
+        document.getElementById("login-section").style.display = "none";
+        document.getElementById("exam-section").style.display = "block";
+        document.getElementById("welcome-user").innerText = "Student: " + name + " (" + roll + ")";
+
+        renderQuestions();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById("time").innerText = timeLeft;
+            if (timeLeft <= 0) {
+                submitExam();
+            }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById("questions-container");
+        container.innerHTML = "";
+
+        questions.forEach((item, qIndex) => {
+            const div = document.createElement("div");
+            div.className = "q-box";
+            div.innerHTML = "<strong>" + escapeHtml(item.q) + "</strong><br>";
+
+            item.options.forEach((opt, oIndex) => {
+                div.innerHTML += `
+                    <label>
+                        <input type="radio" name="q${qIndex}" onclick="answers[${qIndex}] = ${oIndex}">
+                        ${escapeHtml(opt)}
+                    </label><br>
+                `;
+            });
+            container.appendChild(div);
+        });
+    }
+
+    function submitExam() {
+        clearInterval(timerInterval);
+        let score = 0;
+        questions.forEach((item, idx) => {
+            if (answers[idx] === item.ans) score++;
+        });
+
+        document.getElementById("exam-section").style.display = "none";
+        const res = document.getElementById("result-box");
+        res.style.display = "block";
+        res.innerHTML = `<h3>Exam Submitted</h3><p>Your Score: <strong>${score} / ${questions.length}</strong></p>`;
+    }
+</script>
+</body>
+</html>

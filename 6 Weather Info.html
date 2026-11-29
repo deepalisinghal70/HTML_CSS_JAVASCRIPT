@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForeWeather</title>
+</head>
+<body style="background-color: #f0fdf4; color: #052e16; font-family: Arial, sans-serif; margin: 0; padding: 16px;">
+
+    <!-- Header -->
+    <div style="max-width: 600px; margin: 0 auto 16px auto; background-color: #14532d; color: #ffffff; padding: 16px; border-radius: 6px;">
+        <h2 style="margin: 0 0 4px 0; color: #ffffff;">ForeWeather</h2>
+        <p style="margin: 0; font-size: 14px; color: #dcfce7;">Know before you go</p>
+    </div>
+
+    <!-- Main Container -->
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 18px; border: 1px solid #86efac; border-radius: 6px; box-sizing: border-box;">
+
+        <!-- Search Form (Responsive wrap) -->
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+            <input type="text" id="city-input" placeholder="Enter city name (e.g., Ghaziabad, Delhi, London)" onkeydown="if(event.key==='Enter') getWeather()" style="flex: 1 1 220px; padding: 10px; background-color: #ffffff; color: #052e16; border: 1px solid #16a34a; border-radius: 4px; font-size: 15px; box-sizing: border-box;">
+            <button onclick="getWeather()" style="flex: 0 0 auto; background-color: #15803d; color: #ffffff; border: 1px solid #14532d; padding: 10px 18px; font-size: 15px; font-weight: bold; border-radius: 4px; cursor: pointer;">
+                Search
+            </button>
+        </div>
+
+        <!-- Loading & Error Messages -->
+        <p id="status-msg" style="margin: 0 0 14px 0; font-size: 14px; font-weight: bold; color: #15803d;"></p>
+
+        <!-- Weather Output Card -->
+        <div id="weather-card" style="display: none; background-color: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 16px;">
+            <h3 id="city-title" style="margin: 0 0 12px 0; color: #14532d;"></h3>
+
+            <!-- Responsive Grid for Metrics -->
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <div style="flex: 1 1 180px; background-color: #ffffff; border: 1px solid #86efac; border-radius: 4px; padding: 12px; box-sizing: border-box;">
+                    <div style="font-size: 12px; color: #166534;">Temperature</div>
+                    <div id="temp-val" style="font-size: 20px; font-weight: bold; color: #052e16; margin-top: 4px;">--</div>
+                </div>
+
+                <div style="flex: 1 1 180px; background-color: #ffffff; border: 1px solid #86efac; border-radius: 4px; padding: 12px; box-sizing: border-box;">
+                    <div style="font-size: 12px; color: #166534;">Humidity</div>
+                    <div id="humidity-val" style="font-size: 20px; font-weight: bold; color: #052e16; margin-top: 4px;">--</div>
+                </div>
+
+                <div style="flex: 1 1 180px; background-color: #ffffff; border: 1px solid #86efac; border-radius: 4px; padding: 12px; box-sizing: border-box;">
+                    <div style="font-size: 12px; color: #166534;">Wind Speed</div>
+                    <div id="wind-val" style="font-size: 20px; font-weight: bold; color: #052e16; margin-top: 4px;">--</div>
+                </div>
+
+                <div style="flex: 1 1 180px; background-color: #ffffff; border: 1px solid #86efac; border-radius: 4px; padding: 12px; box-sizing: border-box;">
+                    <div style="font-size: 12px; color: #166534;">Conditions</div>
+                    <div id="condition-val" style="font-size: 18px; font-weight: bold; color: #052e16; margin-top: 4px;">--</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function getConditionText(code) {
+            if (code === 0) return "Clear sky";
+            if (code >= 1 && code <= 3) return "Partly cloudy / Overcast";
+            if (code === 45 || code === 48) return "Fog";
+            if (code >= 51 && code <= 67) return "Drizzle / Rain";
+            if (code >= 71 && code <= 77) return "Snow";
+            if (code >= 80 && code <= 82) return "Rain showers";
+            if (code >= 95) return "Thunderstorm";
+            return "Moderate / Variable";
+        }
+
+        async function getWeather() {
+            const input = document.getElementById("city-input");
+            const statusMsg = document.getElementById("status-msg");
+            const weatherCard = document.getElementById("weather-card");
+            const city = input.value.trim();
+
+            weatherCard.style.display = "none";
+
+            if (!city) {
+                statusMsg.style.color = "#dc2626";
+                statusMsg.innerText = "Please enter a city name.";
+                return;
+            }
+
+            // Show loading state
+            statusMsg.style.color = "#15803d";
+            statusMsg.innerText = "Loading weather data...";
+
+            try {
+                // Step 1: Convert city name to latitude & longitude
+                const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
+                const geoRes = await fetch(geoUrl);
+                if (!geoRes.ok) throw new Error("Failed to reach location service.");
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    throw new Error("City not found. Try another name.");
+                }
+
+                const place = geoData.results[0];
+
+                // Step 2: Fetch current weather using coordinates
+                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
+                const weatherRes = await fetch(weatherUrl);
+                if (!weatherRes.ok) throw new Error("Failed to load weather forecast.");
+                const weatherData = await weatherRes.json();
+
+                const current = weatherData.current;
+                const locationLabel = place.admin1 ? `${place.name}, ${place.admin1}, ${place.country}` : `${place.name}, ${place.country}`;
+
+                document.getElementById("city-title").innerText = locationLabel;
+                document.getElementById("temp-val").innerText = `${current.temperature_2m} °C`;
+                document.getElementById("humidity-val").innerText = `${current.relative_humidity_2m}%`;
+                document.getElementById("wind-val").innerText = `${current.wind_speed_10m} km/h`;
+                document.getElementById("condition-val").innerText = getConditionText(current.weather_code);
+
+                statusMsg.innerText = "";
+                weatherCard.style.display = "block";
+            } catch (err) {
+                statusMsg.style.color = "#dc2626";
+                statusMsg.innerText = err.message || "Something went wrong while fetching weather.";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Attendance Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #ebfaed; }
+        .box { max-width: 800px; margin: auto; background: #fff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+        th { background: rgb(237, 250, 239); }
+        input, button { padding: 6px; margin: 4px 2px; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2 style="color:rgb(3, 67, 10); font-family:'Times New Roman', Times, serif "> ATTENDANCE MANAGMENT SYSTEM</h2>
+
+    <label style="color:rgb(3, 67, 10)">Date: <input type="date" id="att-date"></label><br><br>
+
+    <input type="text" id="new-stu-name" placeholder="Add Student Name">
+    <button onclick="addStudent()">Add Student</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student's Name</th>
+                <th>Classes Taken</th>
+                <th>Total Classes Held</th>
+                <th>Attendance %</th>
+                <th>Mark Today</th>
+            </tr>
+        </thead>
+        <tbody id="att-body"></tbody>
+    </table>
+</div>
+
+<script>
+    document.getElementById("att-date").valueAsDate = new Date();
+
+    let records = [
+        { name: "Deepali Singhal", present: 8, total: 10 },
+        { name: "Deeksha Mudgal", present: 7, total: 10 },
+        { name: "Yashika Sharma", present: 6, total: 10 },
+        { name: "Urvi Sahni", present: 9, total: 10 },
+        { name: "Gaurvi Garg", present: 3, total: 10 },
+    ];
+
+    function addStudent() {
+        const input = document.getElementById("new-stu-name");
+        const name = input.value.trim();
+        if (!name) {
+            alert("Please enter student name.");
+            return;
+        }
+        records.push({ name, present: 0, total: 0 });
+        input.value = "";
+        renderAttendance();
+    }
+
+    function markAttendance(index, isPresent) {
+        records[index].total += 1;
+        if (isPresent) {
+            records[index].present += 1;
+        }
+        renderAttendance();
+    }
+
+    function renderAttendance() {
+        const tbody = document.getElementById("att-body");
+        tbody.innerHTML = "";
+
+        records.forEach((r, idx) => {
+            const pct = r.total === 0 ? 0 : ((r.present / r.total) * 100).toFixed(1);
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${r.name}</td>
+                <td>${r.present}</td>
+                <td>${r.total}</td>
+                <td><strong>${pct}%</strong></td>
+                <td>
+                    <button onclick="markAttendance(${idx}, true)">Present</button>
+                    <button onclick="markAttendance(${idx}, false)">Absent</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    renderAttendance();
+</script>
+</body>
+</html>

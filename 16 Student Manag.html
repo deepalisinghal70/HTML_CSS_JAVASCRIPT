@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #e073f0; }
+        .box { max-width: 800px; margin: auto; background: #fef1fe; padding: 16px; border: 1px solid #cd49d4; border-radius: 6px; }
+        input, button { padding: 7px; margin: 4px 2px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #8a4fc8; padding: 8px; text-align: left; }
+        th { background: #e9b4fc; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2 style="color:rgb(65, 4, 58); font-family:'Times New Roman', Times, serif ">Student Management System</h2>
+
+    <input type="text" id="stu-id" placeholder="Student ID (e.g. S101)">
+    <input type="text" id="stu-name" placeholder="Student Name">
+    <input type="text" id="stu-course" placeholder="Course">
+    <button onclick="saveStudent()">Add / Update</button>
+
+    <br><br>
+    <input type="text" id="search-box" placeholder="Search by ID or Name" onkeyup="renderTable()">
+    <button onclick="document.getElementById('search-box').value=''; renderTable();">Clear</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>UID</th>
+                <th>Student Name</th>
+                <th>Enrolled In</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="stu-body"></tbody>
+    </table>
+</div>
+
+<script>
+    let students = [
+        { id: "S123", name: "Deepali Singhal", course: "B.Tech CSE-DS" },
+        { id: "S107", name: "Yashika Sharma", course: "B.Pharm" },
+        { id: "S109", name: "Deeksha Mudgal", course: "B.Tech CSE-DS" },
+        { id: "S113", name: "Gaurvi Garg", course: "BBA" },
+        { id: "S108", name: "Urvi Sahni", course: "B.Pharm" },
+    ];
+
+    function saveStudent() {
+        const id = document.getElementById("stu-id").value.trim();
+        const name = document.getElementById("stu-name").value.trim();
+        const course = document.getElementById("stu-course").value.trim();
+
+        if (!id || !name || !course) {
+            alert("Please fill all fields.");
+            return;
+        }
+
+        const index = students.findIndex(s => s.id.toLowerCase() === id.toLowerCase());
+        if (index >= 0) {
+            students[index] = { id, name, course };
+        } else {
+            students.push({ id, name, course });
+        }
+
+        document.getElementById("stu-id").value = "";
+        document.getElementById("stu-name").value = "";
+        document.getElementById("stu-course").value = "";
+        renderTable();
+    }
+
+    function editStudent(id) {
+        const s = students.find(item => item.id === id);
+        if (!s) return;
+        document.getElementById("stu-id").value = s.id;
+        document.getElementById("stu-name").value = s.name;
+        document.getElementById("stu-course").value = s.course;
+    }
+
+    function deleteStudent(id) {
+        students = students.filter(item => item.id !== id);
+        renderTable();
+    }
+
+    function renderTable() {
+        const query = document.getElementById("search-box").value.toLowerCase().trim();
+        const tbody = document.getElementById("stu-body");
+        tbody.innerHTML = "";
+
+        const filtered = students.filter(s =>
+            s.id.toLowerCase().includes(query) || s.name.toLowerCase().includes(query)
+        );
+
+        filtered.forEach(s => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${s.id}</td>
+                <td>${s.name}</td>
+                <td>${s.course}</td>
+                <td>
+                    <button onclick="editStudent('${s.id}')">Edit</button>
+                    <button onclick="deleteStudent('${s.id}')">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    renderTable();
+</script>
+</body>
+</html>

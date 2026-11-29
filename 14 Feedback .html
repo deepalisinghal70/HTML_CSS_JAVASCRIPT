@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Feedback System</title>
+</head>
+<body style="background-color: #e5e7eb; color: #1f2937; font-family: Arial, sans-serif; margin: 0; padding: 20px;">
+
+    <div style="max-width: 600px; margin: 0 auto;">
+
+        <!-- Header -->
+        <div style="background-color: #374151; color: #f9fafb; padding: 15px; border-bottom: 4px solid #6b7280;">
+            <h2 style="margin: 0;">Student Feedback System</h2>
+            <p style="margin: 4px 0 0 0; font-size: 14px; color: #d1d5db;">Share feedback on your subjects and department</p>
+        </div>
+
+        <!-- Feedback Form -->
+        <h3 style="color: #1f2937; margin-top: 20px;">Submit Feedback</h3>
+        <div style="background-color: #f9fafb; border: 1px solid #9ca3af; padding: 16px;">
+
+            <!-- Status / Validation / Confirmation Message -->
+            <p id="status-msg" style="display: none; padding: 10px; font-weight: bold; font-size: 14px;"></p>
+
+            <label for="student-name" style="display: block; font-weight: bold; margin-bottom: 4px;">Student Name:</label>
+            <input type="text" id="student-name" placeholder="Enter your name" style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 12px; border: 1px solid #9ca3af; background-color: #ffffff; color: #1f2937;">
+
+            <label for="dept-select" style="display: block; font-weight: bold; margin-bottom: 4px;">Subject / Department:</label>
+            <select id="dept-select" style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 12px; border: 1px solid #9ca3af; background-color: #ffffff; color: #1f2937;">
+                <option value="">-- Select Subject / Department --</option>
+                <option value="CSE - Data Science">CSE - Data Science</option>
+                <option value="Programming in Python & C++">Programming in Python & C++</option>
+                <option value="Electronics & IoT Lab">Electronics & IoT Lab</option>
+                <option value="Engineering Mathematics">Engineering Mathematics</option>
+                <option value="French & Communication Skills">French & Communication Skills</option>
+            </select>
+
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">Rating (1 to 5):</label>
+            <div style="margin-bottom: 14px; font-size: 14px;">
+                <label style="margin-right: 12px; cursor: pointer;"><input type="radio" name="rating" value="1"> 1 - Poor</label>
+                <label style="margin-right: 12px; cursor: pointer;"><input type="radio" name="rating" value="2"> 2 - Fair</label>
+                <label style="margin-right: 12px; cursor: pointer;"><input type="radio" name="rating" value="3"> 3 - Good</label>
+                <label style="margin-right: 12px; cursor: pointer;"><input type="radio" name="rating" value="4"> 4 - Very Good</label>
+                <label style="cursor: pointer;"><input type="radio" name="rating" value="5"> 5 - Excellent</label>
+            </div>
+
+            <label for="comments" style="display: block; font-weight: bold; margin-bottom: 4px;">Comments:</label>
+            <textarea id="comments" rows="3" placeholder="Write your feedback here..." style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 14px; border: 1px solid #9ca3af; background-color: #ffffff; color: #1f2937; font-family: Arial, sans-serif;"></textarea>
+
+            <button onclick="submitFeedback()" style="background-color: #374151; color: #ffffff; border: none; padding: 10px 18px; font-size: 15px; font-weight: bold; cursor: pointer;">
+                Submit Feedback
+            </button>
+        </div>
+
+        <!-- Submitted Feedback History -->
+        <h3 style="color: #1f2937; margin-top: 22px;">Submitted Responses (<span id="count">0</span>)</h3>
+        <div id="feedback-list" style="background-color: #f9fafb; border: 1px solid #9ca3af; padding: 15px;">
+            <p id="empty-text" style="margin: 0; color: #6b7280; font-size: 14px;">No feedback submitted yet.</p>
+        </div>
+
+    </div>
+
+    <script>
+        let feedbackEntries = [];
+
+        function submitFeedback() {
+            const name = document.getElementById("student-name").value.trim();
+            const dept = document.getElementById("dept-select").value;
+            const comments = document.getElementById("comments").value.trim();
+            const selectedRating = document.querySelector('input[name="rating"]:checked');
+
+            // Input Validation
+            if (name === "") {
+                showMessage("Please enter your name.", true);
+                return;
+            }
+            if (dept === "") {
+                showMessage("Please select a subject or department.", true);
+                return;
+            }
+            if (!selectedRating) {
+                showMessage("Please select a rating from 1 to 5.", true);
+                return;
+            }
+            if (comments.length < 5) {
+                showMessage("Please enter a brief comment (at least 5 characters).", true);
+                return;
+            }
+
+            const ratingValue = selectedRating.value;
+
+            // Store entry
+            feedbackEntries.push({
+                name: name,
+                dept: dept,
+                rating: ratingValue,
+                comments: comments
+            });
+
+            // Confirmation Message
+            showMessage(`Thank you, ${name}! Your ${ratingValue}/5 feedback for ${dept} has been recorded.`, false);
+
+            // Reset Form
+            document.getElementById("student-name").value = "";
+            document.getElementById("dept-select").value = "";
+            document.getElementById("comments").value = "";
+            selectedRating.checked = false;
+
+            renderList();
+        }
+
+        function showMessage(text, isError) {
+            const msg = document.getElementById("status-msg");
+            msg.style.display = "block";
+            if (isError) {
+                msg.style.backgroundColor = "#fee2e2";
+                msg.style.color = "#991b1b";
+                msg.style.border = "1px solid #991b1b";
+            } else {
+                msg.style.backgroundColor = "#374151";
+                msg.style.color = "#f9fafb";
+                msg.style.border = "1px solid #1f2937";
+            }
+            msg.innerText = text;
+        }
+
+        function renderList() {
+            const list = document.getElementById("feedback-list");
+            document.getElementById("count").innerText = feedbackEntries.length;
+            list.innerHTML = "";
+
+            feedbackEntries.forEach((item, index) => {
+                const divider = index < feedbackEntries.length - 1 ? "border-bottom: 1px solid #d1d5db; padding-bottom: 10px; margin-bottom: 10px;" : "";
+                list.innerHTML += `
+                    <div style="${divider}">
+                        <div style="font-size: 13px; font-weight: bold; color: #374151;">${item.dept} • Rating: ${item.rating} / 5</div>
+                        <div style="font-size: 14px; margin: 3px 0;">"${item.comments}"</div>
+                        <div style="font-size: 12px; color: #6b7280;">— ${item.name}</div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

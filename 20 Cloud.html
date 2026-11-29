@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ASSIGNMENT SUBMISSION</title>
+    <style>
+        body {
+            font-family: "Trebuchet MS", Helvetica, sans-serif;
+            margin: 20px;
+            background: #f2f7f4;
+            color: #1b3b2b;
+        }
+        .box {
+            max-width: 850px;
+            margin: auto;
+            background: #ffffff;
+            padding: 16px;
+            border: 1px solid #9ec4ae;
+            border-radius: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #9ec4ae;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background: #d8ece0;
+            color: #143022;
+        }
+        input, select, button {
+            padding: 6px 8px;
+            margin: 4px 2px;
+            font-family: "Trebuchet MS", Helvetica, sans-serif;
+            border: 1px solid #7ca98f;
+            border-radius: 4px;
+            background: #ffffff;
+            color: #1b3b2b;
+        }
+        button {
+            background: #2d6a4f;
+            color: #ffffff;
+            border-color: #2d6a4f;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1f4d39;
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>ASSIGNMENT SUBMISSION</h2>
+
+    <label>Role View:
+        <select id="role-view" onchange="toggleRole()">
+            <option value="student">Student View</option>
+            <option value="faculty">Faculty Dashboard</option>
+        </select>
+    </label>
+
+    <div id="student-panel">
+        <h3>Submit Project</h3>
+        <input type="text" id="sub-student" placeholder="Student Name">
+        <select id="sub-assignment">
+            <option value="Assignment 1: Static Website">Assignment 1: Static Website</option>
+            <option value="Assignment 2: CRUD Web App">Assignment 2: CRUD Web App</option>
+        </select>
+        <input type="file" id="sub-file">
+        <button onclick="submitProject()">Upload & Submit</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Assignment</th>
+                <th>File Name</th>
+                <th>Status</th>
+                <th>Marks & Feedback</th>
+                <th id="faculty-col" style="display:none;">Grade</th>
+            </tr>
+        </thead>
+        <tbody id="sub-body"></tbody>
+    </table>
+</div>
+
+<script>
+    let submissions = [
+        {
+            id: 1,
+            student: "Rohan Das",
+            assignment: "Assignment 1: Static Website",
+            fileName: "rohan_portfolio.zip",
+            status: "Submitted",
+            marks: "-",
+            feedback: "Pending review"
+        }
+    ];
+
+    function toggleRole() {
+        const role = document.getElementById("role-view").value;
+        document.getElementById("student-panel").style.display = role === "student" ? "block" : "none";
+        document.getElementById("faculty-col").style.display = role === "faculty" ? "table-cell" : "none";
+        renderSubmissions();
+    }
+
+    function submitProject() {
+        const student = document.getElementById("sub-student").value.trim();
+        const assignment = document.getElementById("sub-assignment").value;
+        const fileInput = document.getElementById("sub-file");
+
+        if (!student || fileInput.files.length === 0) {
+            alert("Please enter student name and choose a file.");
+            return;
+        }
+
+        submissions.push({
+            id: submissions.length + 1,
+            student,
+            assignment,
+            fileName: fileInput.files[0].name,
+            status: "Submitted",
+            marks: "-",
+            feedback: "Pending review"
+        });
+
+        document.getElementById("sub-student").value = "";
+        fileInput.value = "";
+        renderSubmissions();
+    }
+
+    function gradeSubmission(id) {
+        const marks = prompt("Enter marks (out of 100):");
+        const feedback = prompt("Enter faculty feedback:");
+        if (marks === null || feedback === null) return;
+
+        const sub = submissions.find(s => s.id === id);
+        if (sub) {
+            sub.status = "Reviewed";
+            sub.marks = marks || "0";
+            sub.feedback = feedback || "No feedback";
+            renderSubmissions();
+        }
+    }
+
+    function renderSubmissions() {
+        const role = document.getElementById("role-view").value;
+        const tbody = document.getElementById("sub-body");
+        tbody.innerHTML = "";
+
+        submissions.forEach(s => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${s.student}</td>
+                <td>${s.assignment}</td>
+                <td>${s.fileName}</td>
+                <td>${s.status}</td>
+                <td>Marks: ${s.marks} | ${s.feedback}</td>
+                ${role === "faculty" ? `<td><button onclick="gradeSubmission(${s.id})">Give Marks</button></td>` : ""}
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    renderSubmissions();
+</script>
+</body>
+</html>

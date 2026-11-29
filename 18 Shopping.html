@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopify</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #ffffff;
+            color: #111111;
+        }
+        .wrap {
+            max-width: 900px;
+            margin: auto;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .products {
+            flex: 2 1 480px;
+            background: #ffffff;
+            padding: 16px;
+            border: 1px solid #111111;
+        }
+        .cart {
+            flex: 1 1 260px;
+            background: #f7f7f7;
+            padding: 16px;
+            border: 1px solid #111111;
+        }
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .item {
+            flex: 1 1 200px;
+            border: 1px solid #111111;
+            padding: 12px;
+            background: #ffffff;
+        }
+        input, select {
+            padding: 6px 8px;
+            border: 1px solid #111111;
+            background: #ffffff;
+            color: #111111;
+        }
+        button {
+            padding: 6px 10px;
+            cursor: pointer;
+            margin-top: 4px;
+            background: #111111;
+            color: #ffffff;
+            border: 1px solid #111111;
+        }
+        button:hover {
+            background: #ffffff;
+            color: #111111;
+        }
+    </style>
+</head>
+<body>
+
+<div style="max-width: 900px; margin: 0 auto 16px auto; padding-bottom: 10px; border-bottom: 2px solid #111111;">
+    <h1 style="margin: 0; letter-spacing: 2px;">SHOPIFY</h1>
+</div>
+
+<div class="wrap">
+    <div class="products">
+        <h2>Products</h2>
+        <input type="text" id="search-prod" placeholder="Search product..." onkeyup="renderProducts()">
+        <select id="cat-filter" onchange="renderProducts()">
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+        </select>
+        <div class="grid" id="product-list"></div>
+    </div>
+
+    <div class="cart">
+        <h3>Cart</h3>
+        <div id="cart-list"></div>
+        <p><strong>Total: ₹<span id="cart-total">0</span></strong></p>
+        <button onclick="checkout()">Checkout</button>
+        <p id="order-msg" style="color: #111111; font-weight: bold;"></p>
+    </div>
+</div>
+
+<script>
+    const products = [
+        { id: 1, name: "Sleek Wireless Mouse", category: "Electronics", price: 799, desc: "Smooth wireless mouse for daily work." },
+        { id: 2, name: "Everyday Carry Tote", category: "Accessories", price: 1299, desc: "Sturdy bag for laptop and essentials." },
+        { id: 3, name: "Compact USB Hub", category: "Electronics", price: 999, desc: "Extra ports for your laptop setup." },
+        { id: 4, name: "Classic Ruled Journal", category: "Accessories", price: 349, desc: "Clean notebook for notes and lists." },
+        { id: 5, name: "Desk LED Lamp", category: "Electronics", price: 1199, desc: "Simple lamp for study and desk work." },
+        { id: 6, name: "Minimal Card Case", category: "Accessories", price: 549, desc: "Slim holder for cards and cash." }
+    ];
+
+    let cart = [];
+
+    function renderProducts() {
+        const search = document.getElementById("search-prod").value.toLowerCase();
+        const cat = document.getElementById("cat-filter").value;
+        const list = document.getElementById("product-list");
+        list.innerHTML = "";
+
+        products.filter(p =>
+            (cat === "All" || p.category === cat) &&
+            p.name.toLowerCase().includes(search)
+        ).forEach(p => {
+            const div = document.createElement("div");
+            div.className = "item";
+            div.innerHTML = `
+                <strong>${p.name}</strong><br>
+                <small>${p.category}</small>
+                <p style="font-size:13px;">${p.desc}</p>
+                <p><strong>₹${p.price}</strong></p>
+                <button onclick="addToCart(${p.id})">Add to Cart</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function addToCart(id) {
+        document.getElementById("order-msg").innerText = "";
+        const found = cart.find(c => c.id === id);
+        if (found) {
+            found.qty += 1;
+        } else {
+            const p = products.find(item => item.id === id);
+            cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+        }
+        renderCart();
+    }
+
+    function changeQty(id, delta) {
+        const item = cart.find(c => c.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) {
+            cart = cart.filter(c => c.id !== id);
+        }
+        renderCart();
+    }
+
+    function renderCart() {
+        const box = document.getElementById("cart-list");
+        box.innerHTML = "";
+        let total = 0;
+
+        cart.forEach(item => {
+            total += item.price * item.qty;
+            const row = document.createElement("div");
+            row.style.marginBottom = "8px";
+            row.innerHTML = `
+                ${item.name} - ₹${item.price * item.qty} (${item.qty})
+                <button onclick="changeQty(${item.id}, 1)">+</button>
+                <button onclick="changeQty(${item.id}, -1)">-</button>
+            `;
+            box.appendChild(row);
+        });
+
+        document.getElementById("cart-total").innerText = total;
+    }
+
+    function checkout() {
+        if (cart.length === 0) {
+            alert("Cart is empty.");
+            return;
+        }
+        const total = document.getElementById("cart-total").innerText;
+        cart = [];
+        renderCart();
+        document.getElementById("order-msg").innerText = "Order placed! Total Paid: ₹" + total;
+    }
+
+    renderProducts();
+</script>
+</body>
+</html>
